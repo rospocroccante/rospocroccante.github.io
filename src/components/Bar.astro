@@ -1,0 +1,81 @@
+---
+import { GITHUB } from '../site';
+import Logo from './Logo.astro';
+
+const home = Astro.url.pathname === '/';
+---
+
+<header class="bar wrap">
+  <a class="logo" href="/" aria-current={home ? 'page' : undefined}><Logo /></a>
+  <nav aria-label="Pages">
+    <a href="/#projects">Projects</a>
+    <a href="/#about">About</a>
+  </nav>
+  <a class="code" href={GITHUB}>GitHub</a>
+</header>
+
+<style>
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: center;
+    height: var(--bar);
+    background: var(--ground);
+    view-transition-name: bar;
+    font-size: var(--small);
+    font-weight: 550;
+  }
+
+  a {
+    padding-block: 0.75rem;
+    text-decoration: underline transparent 0.1em;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color var(--quick);
+  }
+
+  a:hover {
+    text-decoration-color: var(--signal);
+  }
+
+  .logo {
+    grid-column: 1 / 7;
+    justify-self: start;
+    width: 5rem;
+  }
+
+  /* The long tail of the middle star hangs below the line of the words. */
+  .logo :global(svg) {
+    transform: translateY(16%);
+  }
+
+  nav {
+    grid-column: 7 / 12;
+    display: flex;
+    gap: 1.75rem;
+  }
+
+  .code {
+    grid-column: 12;
+    justify-self: end;
+  }
+
+  @media (max-width: 48rem) {
+    .bar {
+      display: flex;
+      gap: 1.125rem;
+    }
+
+    .logo {
+      width: 4.5rem;
+      margin-right: auto;
+    }
+
+    nav {
+      gap: 1.125rem;
+    }
+  }
+</style>

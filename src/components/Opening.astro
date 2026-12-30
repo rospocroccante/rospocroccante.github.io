@@ -1,0 +1,76 @@
+---
+/** The top of a page: one large picture with words over it. On a phone the words of a project stand above it. */
+import type { CollectionEntry } from 'astro:content';
+import Hills from './Hills.astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  /** Without a name the line stands alone. */
+  name?: string;
+  line: string;
+  /** Without a project, and for the one that has no photograph, the picture is the hills with the flock. */
+  project?: CollectionEntry<'projects'>;
+}
+
+const { name, line, project } = Astro.props;
+const { photo, dark } = project?.data ?? {};
+---
+
+<div class="wrap">
+  <div class:list={['opening', { hills: !photo, dark: dark || !photo }]}>
+    <div class="words">
+      {name ? <><h1 class="display">{name}</h1><p class="lead">{line}</p></> : <h1 class="lead">{line}</h1>}
+    </div>
+    <div class="picture">
+      {
+        photo ? (
+          <Photo id={project!.id} alt={photo} sizes="(max-width: 48rem) 57rem, 108vw" first />
+        ) : (
+          <Hills alt="Clay hills near Aliano, in the south of Italy, in the last light" sizes="(max-width: 48rem) 135vh, 100vw" first />
+        )
+      }
+    </div>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .opening {
+    position: relative;
+  }
+
+  .picture {
+    position: relative;
+    height: clamp(32rem, calc(100svh - var(--bar) - 5.5rem), 60rem);
+    overflow: hidden;
+  }
+
+  .words {
+    position: absolute;
+    z-index: 1;
+    top: clamp(1rem, 2vw, 2.25rem);
+    left: clamp(1.125rem, 2.3vw, 2.5rem);
+    right: 1.125rem;
+    pointer-events: none;
+    view-transition-name: words;
+  }
+
+  /* A narrow column stays clear of the thing in the middle, in a low window too. */
+  .display + .lead {
+    max-width: max(33%, 22rem);
+    margin-top: 0.875rem;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 48rem) {
+    .opening:not(.hills) .words {
+      position: static;
+      padding-block: 0.5rem 1.375rem;
+      color: var(--ink);
+    }
+
+    .opening:not(.hills) .picture {
+      height: 27.5rem;
+    }
+  }
+</style>

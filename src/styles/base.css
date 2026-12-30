@@ -1,0 +1,238 @@
+/* Tokens, type and the few shapes that every page shares. */
+
+@font-face {
+  font-family: 'Host Grotesk';
+  src: url('/fonts/host-grotesk.woff2') format('woff2');
+  font-weight: 300 800;
+  font-display: swap;
+}
+
+:root {
+  --ground: #f3f4f6;
+  --panel: #e5e7eb;
+  --stone: #d0d2d7;
+  --ink: #0e0f11;
+  --signal: #dd3017;
+
+  --small: 0.9375rem;
+  --body: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  --lead: clamp(1.3125rem, 1.1rem + 0.75vw, 1.75rem);
+  --head: clamp(2rem, 1.35rem + 2.5vw, 3.5rem);
+  --display: clamp(2.75rem, 1.3rem + 5vw, 6.25rem);
+
+  --margin: clamp(1rem, 1.7vw, 2rem);
+  --gutter: clamp(0.75rem, 1.2vw, 1.25rem);
+  --section: clamp(5.5rem, 11vw, 11rem);
+  --bar: 4rem;
+
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --quick: 200ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--bar);
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 var(--body) / 1.5 'Host Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--signal);
+  color: #fff;
+}
+
+.display {
+  font-size: var(--display);
+  font-weight: 650;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.head {
+  font-size: var(--head);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+}
+
+.lead {
+  font-size: var(--lead);
+  line-height: 1.28;
+  letter-spacing: -0.012em;
+}
+
+.small {
+  font-size: var(--small);
+  line-height: 1.45;
+}
+
+.wrap {
+  padding-inline: var(--margin);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--quick);
+}
+
+.link:hover {
+  text-decoration-color: transparent;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: var(--small);
+  font-weight: 550;
+  text-decoration: none;
+  transition:
+    background var(--quick),
+    color var(--quick),
+    transform var(--quick);
+}
+
+.button:hover {
+  background: var(--signal);
+  color: #fff;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button.plain {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.button.plain:hover {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.dark .button:not(:hover) {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A photograph fills its place, and what moves in it lies on top. A finger scrolls up and down, and turns it sideways. */
+.photo {
+  position: absolute;
+  inset: 0;
+  background: var(--stone);
+  touch-action: pan-y;
+}
+
+.photo img,
+.photo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dark {
+  color: #fff;
+}
+
+.dark .photo {
+  background: var(--ink);
+}
+
+/* From one page to the next. See scripts/morph.js. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(picture) {
+  overflow: clip;
+  animation-duration: 550ms;
+  animation-timing-function: var(--out);
+}
+
+/* Both pictures are as high as the frame around them, so the thing in them stays one and the same. */
+::view-transition-old(picture),
+::view-transition-new(picture) {
+  left: 50%;
+  width: auto;
+  height: 100%;
+  translate: -50%;
+}
+
+/* The words come when the picture stands. */
+::view-transition-group(words) {
+  animation-name: none;
+}
+
+::view-transition-old(words) {
+  display: none;
+}
+
+::view-transition-new(words) {
+  animation-delay: 250ms;
+}

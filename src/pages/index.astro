@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import About from '../components/About.astro';
+import Opening from '../components/Opening.astro';
+import Tile from '../components/Tile.astro';
+import Page from '../layouts/Page.astro';
+import { OWNER } from '../site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.place - b.data.place);
+---
+
+<Page
+  title={OWNER}
+  text="Software developer in the Netherlands. A satellite link, a robot vacuum, a brick wall and other projects."
+  hills
+>
+  <Opening line="Software developer in the Netherlands" />
+  <section id="projects" class="wrap">
+    <h2 class="unseen">Projects</h2>
+    <div class="tiles">
+      {projects.map((project) => <div class="cell"><Tile project={project} /></div>)}
+    </div>
+  </section>
+  <About />
+</Page>
+
+<style>
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gutter);
+    padding-top: var(--gutter);
+  }
+
+  /* Rows of three and of two in turn, and of two at the end. */
+  .cell {
+    grid-column: span 4;
+    height: min(39vw, 44rem);
+  }
+
+  .cell:nth-child(5n + 4),
+  .cell:nth-child(5n + 5),
+  .cell:nth-last-child(-n + 4) {
+    grid-column: span 6;
+    height: min(42vw, 48rem);
+  }
+
+  /* On a tablet only rows of two. */
+  @media (max-width: 64rem) {
+    .cell:nth-child(n) {
+      grid-column: span 6;
+      height: 42vw;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .cell:nth-child(n) {
+      grid-column: 1 / -1;
+      height: 27.5rem;
+    }
+  }
+</style>

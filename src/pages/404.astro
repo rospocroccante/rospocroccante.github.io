@@ -1,0 +1,18 @@
+---
+import Opening from '../components/Opening.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Not found" text="There is no page here." hills>
+  <Opening name="No page here" line="Only hills and birds">
+    <a class="button" href="/">Back to the projects</a>
+  </Opening>
+</Page>
+
+<style>
+  .button {
+    position: absolute;
+    left: clamp(1.125rem, 2.3vw, 2.5rem);
+    bottom: clamp(1.125rem, 2.3vw, 2.5rem);
+  }
+</style>

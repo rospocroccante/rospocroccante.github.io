@@ -1,0 +1,43 @@
+---
+/** Clay hills in the south of Italy, with the flock of the Boids project in their sky. See src/scripts/birds.ts. */
+import { Picture } from 'astro:assets';
+import aliano from '../assets/aliano.jpg';
+
+interface Props {
+  alt: string;
+  sizes: string;
+  first?: boolean;
+}
+
+const { alt, sizes, first = false } = Astro.props;
+---
+
+<div class="photo">
+  <Picture
+    src={aliano}
+    alt={alt}
+    formats={['avif']}
+    fallbackFormat="webp"
+    widths={[800, 1400, 2000, 3200]}
+    sizes={sizes}
+    loading={first ? 'eager' : 'lazy'}
+    decoding={first ? 'sync' : 'async'}
+    fetchpriority={first ? 'high' : 'auto'}
+  />
+  <div class="birds" data-birds></div>
+</div>
+
+<script>
+  import '../scripts/birds';
+</script>
+
+<style>
+  .photo :global(img) {
+    object-position: 50% 62%;
+  }
+
+  .birds {
+    position: absolute;
+    inset: 0;
+  }
+</style>

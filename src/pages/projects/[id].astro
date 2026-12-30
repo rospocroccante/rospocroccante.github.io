@@ -1,0 +1,94 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Opening from '../../components/Opening.astro';
+import Tile from '../../components/Tile.astro';
+import Page from '../../layouts/Page.astro';
+import { GITHUB, OWNER } from '../../site';
+
+type Project = CollectionEntry<'projects'>;
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.place - b.data.place);
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: [1, 2].map((n) => projects[(i + n) % projects.length]!) },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project[];
+}
+
+const { project, next } = Astro.props;
+const { name, line, code } = project.data;
+const { Content } = await render(project);
+const hills = [project, ...next].some(({ data }) => !data.photo);
+---
+
+<Page title={`${name} by ${OWNER}`} text={`${line}.`} hills={hills}>
+  <article>
+    <Opening name={name} line={line} project={project} />
+    <div class="wrap grid about">
+      <div class="lead text"><Content /></div>
+      <div class="code">
+        {
+          code.map(({ repo, part }, i) => (
+            <a class:list={['button', { plain: i > 0 }]} href={`${GITHUB}/${repo}`}>
+              {part ? `Code of the ${part}` : 'Code on GitHub'}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </article>
+  <section class="wrap grid next">
+    <h2 class="unseen">More projects</h2>
+    {next.map((other) => <div class="cell"><Tile project={other} /></div>)}
+  </section>
+</Page>
+
+<style>
+  .about {
+    row-gap: 1.75rem;
+    padding-block: clamp(2rem, 3.4vw, 3.5rem) clamp(4rem, 8vw, 8rem);
+  }
+
+  .text {
+    grid-column: 1 / 8;
+  }
+
+  .code {
+    grid-column: 9 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    justify-content: end;
+    gap: 0.5rem;
+  }
+
+  .next {
+    row-gap: var(--gutter);
+    padding-bottom: var(--gutter);
+  }
+
+  .cell {
+    grid-column: span 6;
+    height: min(42vw, 48rem);
+  }
+
+  @media (max-width: 64rem) {
+    .text,
+    .code {
+      grid-column: 1 / -1;
+      justify-content: start;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .cell {
+      grid-column: 1 / -1;
+      height: 27.5rem;
+    }
+  }
+</style>

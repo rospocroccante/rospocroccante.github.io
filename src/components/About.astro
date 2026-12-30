@@ -1,0 +1,32 @@
+<section id="about" class="wrap grid">
+  <h2 class="head">About</h2>
+  <p class="lead">
+    At work I build backends in TypeScript and pages in React, and I write Python for small Linux computers. Before that
+    I spent three years at AIV, the game academy in Rome.
+  </p>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+  }
+
+  h2 {
+    grid-column: 1 / 6;
+  }
+
+  .lead {
+    grid-column: 7 / -1;
+  }
+
+  @media (max-width: 64rem) {
+    h2,
+    .lead {
+      grid-column: 1 / -1;
+    }
+
+    .lead {
+      margin-top: 1.25rem;
+    }
+  }
+</style>

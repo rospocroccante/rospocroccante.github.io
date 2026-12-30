@@ -1,0 +1,15 @@
+---
+/** The licence of the hills asks for this line on every page that shows them. */
+import photo from '../assets/credits.json';
+---
+
+<footer class="wrap small">
+  Photo by <a class="link" href={photo.page}>{photo.creator}</a>,{' '}
+  <a class="link" href={photo.licence}>CC BY-SA 4.0</a>, cropped
+</footer>
+
+<style>
+  footer {
+    padding-block: 1.5rem;
+  }
+</style>

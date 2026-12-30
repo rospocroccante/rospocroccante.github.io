@@ -1,0 +1,61 @@
+---
+import '../styles/base.css';
+import Bar from '../components/Bar.astro';
+import Foot from '../components/Foot.astro';
+import morph from '../scripts/morph.js?raw';
+
+interface Props {
+  title: string;
+  text: string;
+  /** The hills are on this page. */
+  hills?: boolean;
+}
+const { title, text, hills = false } = Astro.props;
+const address = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={text} />
+    <meta name="theme-color" content="#f3f4f6" />
+    <link rel="canonical" href={address} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={text} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={new URL('/preview.jpg', Astro.site)} />
+    <script is:inline set:html={morph} />
+  </head>
+  <body>
+    <a class="skip button" href="#main">Skip to the content</a>
+    <Bar />
+    <main id="main"><slot /></main>
+    {hills && <Foot />}
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 3;
+    transform: translateY(-200%);
+  }
+
+  .skip:focus-visible {
+    transform: none;
+  }
+
+  @media print {
+    .skip {
+      display: none;
+    }
+  }
+</style>
