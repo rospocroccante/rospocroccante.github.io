@@ -343,10 +343,7 @@ rubble(200, 0.0020, 0.011, 0.040, MORTAR)
 rubble(60, 0.0020, 0.007, 0.035, paint('brick dust', (0.33, 0.13, 0.075), 0.95))
 
 
-def pose(t):
-    """The wall turns by 30 degrees, and its end comes into view."""
-    wall.rotation_euler.z = math.radians(-22 - 30 * (t - 0.5))
-
+wall.rotation_euler.z = math.radians(-22)
 
 camera((0, 0, 0.44), SIZE, up=9, fill=0.66, low=0.09)
-shoot(pose)
+shoot(turntable(), part=0.6)

@@ -24,9 +24,9 @@ const { photo, dark } = project?.data ?? {};
     <div class="picture">
       {
         photo ? (
-          <Photo id={project!.id} alt={photo} sizes="(max-width: 48rem) 57rem, 108vw" first />
+          <Photo id={project!.id} alt={photo} sizes="(max-width: 43rem) 51rem, 108vw" first />
         ) : (
-          <Hills alt="Clay hills near Aliano, in the south of Italy, in the last light" sizes="(max-width: 48rem) 135vh, 100vw" first />
+          <Hills alt="Clay hills near Aliano, in the south of Italy, in the last light" sizes="(max-width: 43rem) 135vh, 100vw" first />
         )
       }
     </div>
@@ -62,7 +62,7 @@ const { photo, dark } = project?.data ?? {};
     text-wrap: balance;
   }
 
-  @media (max-width: 48rem) {
+  @media (max-width: 43rem) {
     .opening:not(.hills) .words {
       position: static;
       padding-block: 0.5rem 1.375rem;

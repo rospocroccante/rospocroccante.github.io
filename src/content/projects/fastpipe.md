@@ -7,4 +7,6 @@ code:
   - { repo: fastpipe }
 ---
 
-Coding agents send the same long texts to the model again and again. This proxy turns them into images, which cost fewer tokens than the words. The method comes from pxpipe by teamchong, and fastpipe is my faster fork of it, with a service that starts with one command. In TypeScript.
+With every message an AI agent sends its model the same long texts, such as its instructions and the older conversation, and you pay each time. fastpipe sits in between and turns them into images, which cost less than the words.
+
+An image is charged by its size, however much text it holds. File paths and numbers are easy to misread there, so the most important ones go along as text. Not every model reads images well, so by default only a short list of models gets them. The method comes from pxpipe by teamchong. fastpipe is my fork of it. The first request takes less time, and it starts as a service with one command. In TypeScript.

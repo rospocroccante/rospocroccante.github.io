@@ -11,13 +11,16 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "photos": "node tools/photos.mjs"
+    "photos": "node tools/photos.mjs",
+    "cv": "node tools/cv.mjs"
   },
   "dependencies": {
-    "astro": "^7.5.5"
+    "astro": "^7.5.5",
+    "satteri": "^0.11.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/hast": "^3.0.5",
     "@types/node": "^26.6.12",
     "playwright-core": "^1.66.1",
     "sharp": "^0.35.6",

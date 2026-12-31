@@ -499,15 +499,6 @@ for broken in (True, False):
         part.rotation_euler.z = 0 if broken else math.pi
         part.scale.y = -1  # a mirror image: this motor turns to the right
 
-
-def pose(t):
-    """The broken end follows the pointer from the left to the middle, and is slowest where it is best seen.
-
-    So the other blade stays at the back on the right, and never comes behind the name of the project.
-    """
-    way = 2 * t - 1
-    rotor.rotation_euler.z = math.radians(-115 + 34 * way * (0.55 + 0.45 * way * way))
-
-
-camera((-0.009, 0, 0.019), SIZE, up=13, lens=200, fstop=22, focus=(-0.012, -0.036, 0.026))
-shoot(pose)
+rotor.rotation_euler.z = math.radians(-115)
+camera((-0.005, 0, 0.019), SIZE, up=7, fill=0.56, low=0.112, lens=200, fstop=22, focus=(-0.012, -0.036, 0.026))
+shoot(turntable(), part=1.0)  # the propeller and the cable reach to both sides of the picture

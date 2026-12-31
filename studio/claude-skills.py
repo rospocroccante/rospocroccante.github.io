@@ -250,17 +250,11 @@ for wide, low, high in ((0.98, 0.46, 0.62), (0.62, 0.37, 0.57)):  # a grainy edg
     strikes.append(line.data)
 tool = pencil(112)
 tool.parent = stack
-
-
-def pose(t):
-    """The pencil goes along the line and leaves its red behind it."""
-    done = 0.04 + 0.96 * (1 - (1 - t) ** 1.95)
-    for line in strikes:
-        line.bevel_factor_end = done
-    x, y = path[int(done * (len(path) - 1))]
-    tool.location = (x * MM, (y - 3.6) * MM, TOP + 3.45 * MM)
-    tool.rotation_euler.z = math.radians(-84 - 17 * t)
-
+DONE = 0.76  # so much of the line stands on the card, and the pencil is on its way to the end
+for line in strikes:
+    line.bevel_factor_end = DONE
+x, y = path[int(DONE * (len(path) - 1))]
+tool.location, tool.rotation_euler.z = (x * MM, (y - 3.6) * MM, TOP + 3.45 * MM), math.radians(-92.5)
 
 camera((-0.002, -0.012, 0), SIZE, side=0, up=46, fill=0.60, fstop=13)
-shoot(pose, exposure=-0.45)
+shoot(turntable(), exposure=-0.45, part=0.6)

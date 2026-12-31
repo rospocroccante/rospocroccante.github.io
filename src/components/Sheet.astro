@@ -1,0 +1,113 @@
+---
+/** A white sheet of paper on the grey of the studio. What stands on it is somebody else's HTML, so it is styled here. */
+---
+
+<div class="room">
+  <div class="sheet" {...Astro.props}><slot /></div>
+</div>
+
+<style>
+  .room {
+    padding: clamp(0.75rem, 2.2vw, 2rem) clamp(0.75rem, 2.2vw, 2rem) 0;
+    background: var(--stone);
+  }
+
+  .sheet {
+    max-width: 64rem; /* a hundred letters of code stand on one line */
+    margin-inline: auto;
+    padding: clamp(1.25rem, 3.2vw, 3rem) clamp(1.125rem, 3.6vw, 3.5rem);
+    background: #fff;
+    font-size: 1.0625rem;
+    overflow-wrap: break-word;
+  }
+
+  .sheet :global(> * + *) {
+    margin-top: 0.75rem;
+  }
+
+  .sheet :global(:is(h3, h4, h5, h6)) {
+    margin-bottom: 0;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .sheet :global(h3) {
+    font-size: 1.875rem;
+  }
+
+  .sheet :global(* + h4) {
+    margin-top: 2rem;
+    font-size: 1.3125rem;
+  }
+
+  .sheet :global(* + :is(h5, h6)) {
+    margin-top: 1.5rem;
+    font-size: 1.0625rem;
+  }
+
+  .sheet :global(:is(ul, ol)) {
+    padding-left: 1.25rem;
+  }
+
+  .sheet :global(li + li) {
+    margin-top: 0.25rem;
+  }
+
+  .sheet :global(a) {
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 0.07em;
+  }
+
+  @media (hover: hover) {
+    .sheet :global(a:hover) {
+      color: var(--signal);
+    }
+  }
+
+  .sheet :global(img) {
+    max-width: 100%;
+    height: auto;
+    max-height: 58svh; /* a picture is in sight as a whole, with some of its text */
+    object-fit: contain;
+    object-position: 0 0;
+    vertical-align: middle;
+  }
+
+  .sheet :global(:is(code, pre)) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8438em;
+  }
+
+  .sheet :global(:not(pre) > code) {
+    padding: 0.125em 0.3em;
+    background: var(--ground);
+  }
+
+  .sheet :global(pre) {
+    padding: 0.75rem 1rem;
+    background: var(--ground);
+    line-height: 1.45;
+    overflow-x: auto;
+  }
+
+  .sheet :global(pre code) {
+    font-size: 1em;
+  }
+
+  /* Coloured lines from a file, white as the sheet. */
+  .sheet :global(.astro-code) {
+    padding-inline: 0;
+  }
+
+  .sheet :global(table) {
+    display: block;
+    border-spacing: 0;
+    overflow-x: auto;
+  }
+
+  .sheet :global(:is(th, td)) {
+    padding: 0.3125rem 1rem 0.3125rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+</style>

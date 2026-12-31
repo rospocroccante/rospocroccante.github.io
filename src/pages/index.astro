@@ -1,12 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import About from '../components/About.astro';
+import Cv from '../components/Cv.astro';
 import Opening from '../components/Opening.astro';
+import Peek from '../components/Peek.astro';
 import Tile from '../components/Tile.astro';
 import Page from '../layouts/Page.astro';
 import { OWNER } from '../site';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.place - b.data.place);
+const all = (await getCollection('projects')).sort((a, b) => a.data.place - b.data.place);
+const projects = all.filter(({ data }) => !data.school);
+const school = all.filter(({ data }) => data.school);
 ---
 
 <Page
@@ -21,7 +25,13 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.place -
       {projects.map((project) => <div class="cell"><Tile project={project} /></div>)}
     </div>
   </section>
+  <section class="school">
+    <Peek title="School projects" top="9.5rem">
+      <div class="tiles">{school.map((project) => <div class="cell"><Tile project={project} /></div>)}</div>
+    </Peek>
+  </section>
   <About />
+  <Cv />
 </Page>
 
 <style>
@@ -32,31 +42,47 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.place -
     padding-top: var(--gutter);
   }
 
-  /* Rows of three and of two in turn, and of two at the end. */
+  /* Rows of three and of two in turn. */
   .cell {
     grid-column: span 4;
     height: min(39vw, 44rem);
   }
 
   .cell:nth-child(5n + 4),
-  .cell:nth-child(5n + 5),
-  .cell:nth-last-child(-n + 4) {
+  .cell:nth-child(5n + 5) {
     grid-column: span 6;
     height: min(42vw, 48rem);
   }
 
+  .school {
+    padding-top: var(--section);
+  }
+
+  .school .tiles {
+    padding-top: 0;
+  }
+
+  .school .cell:nth-child(n) {
+    grid-column: span 3;
+    height: min(33vw, 36rem);
+  }
+
   /* On a tablet only rows of two. */
-  @media (max-width: 64rem) {
-    .cell:nth-child(n) {
+  @media (max-width: 58rem) {
+    .tiles .cell:nth-child(n) {
       grid-column: span 6;
       height: 42vw;
     }
   }
 
-  @media (max-width: 48rem) {
-    .cell:nth-child(n) {
+  @media (max-width: 43rem) {
+    .tiles .cell:nth-child(n) {
       grid-column: 1 / -1;
       height: 27.5rem;
+    }
+
+    .school .cell:nth-child(n) {
+      height: 17rem;
     }
   }
 </style>

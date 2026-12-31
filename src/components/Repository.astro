@@ -1,0 +1,37 @@
+---
+/** A sheet of paper with what a repository says about itself: its README, or some lines of its code. */
+import { Code } from 'astro:components';
+import type { ComponentProps } from 'astro/types';
+import { lines, readme } from '../github';
+import { GITHUB } from '../site';
+import Peek from './Peek.astro';
+import Sheet from './Sheet.astro';
+
+interface Props {
+  repo: string;
+  /** Which part of the project it is, when there are more. */
+  part?: string;
+  /** A file and its lines, for a repository whose README says little. */
+  lines?: string;
+}
+
+const { repo, part, lines: place } = Astro.props;
+const excerpt = place && (await lines(repo, place));
+---
+
+<Peek title={excerpt ? 'From the code' : part ? `README of the ${part}` : 'README'} top="clamp(22rem, 34vw, 30rem)" fit>
+  <Sheet>
+    {
+      excerpt ? (
+        <>
+          <p>
+            <a href={`${GITHUB}/${repo}/blob/HEAD/${place}`}>{place!.split('#')[0]!.split('/').pop()}</a>
+          </p>
+          <Code code={excerpt.code} lang={excerpt.language as ComponentProps<typeof Code>['lang']} theme="github-light" />
+        </>
+      ) : (
+        <Fragment set:html={await readme(repo)} />
+      )
+    }
+  </Sheet>
+</Peek>

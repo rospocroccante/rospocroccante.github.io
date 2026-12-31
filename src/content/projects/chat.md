@@ -3,8 +3,11 @@ name: Chat server
 line: A chat on plain sockets
 photo: An old network switch with four cables
 place: 9
+school: true
 code:
-  - { repo: PythonClientServerProject }
+  - { repo: PythonClientServerProject, lines: 'PythonProject/server.py#L32-L94' }
 ---
 
-Every client connects to one server, and the server passes what one of them writes to all the others. A single thread serves everybody. Written in Python at AIV, the game academy in Rome.
+One terminal window runs the server, and every other one that you open on the same computer is a person in the chat. What one person writes, the server passes on to all the others.
+
+A single thread serves everybody. It asks the operating system which connections have something to read and handles only those. Written in Python at AIV, the game academy in Rome.

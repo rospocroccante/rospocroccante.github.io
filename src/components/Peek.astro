@@ -1,0 +1,128 @@
+---
+/** Something long that shows only its top. The reader opens the rest. */
+interface Props {
+  title: string;
+  /** How much of it sticks out while it is closed. */
+  top: string;
+  /** Open, it is as high as the window at most and scrolls inside, so the page stays short. */
+  fit?: boolean;
+}
+
+const { title, top, fit = false } = Astro.props;
+---
+
+<details class:list={['peek wrap', { fit }]} style={`--top: ${top}`}>
+  <summary>
+    <h2 class="head">{title}</h2>
+    <span class="button"><span>Open</span><span>Close</span></span>
+  </summary>
+  <div class="rest" {...fit && { role: 'region', 'aria-label': title, tabindex: 0 }}><slot /></div>
+</details>
+
+<script is:inline>
+  {
+    // Who comes back to this page finds it as it was, before the first paint.
+    const peeks = document.querySelectorAll('.peek');
+    peeks[peeks.length - 1].open = Boolean(history.state?.open[peeks.length - 1]);
+  }
+</script>
+
+<script>
+  import { lessMotion } from '../scripts/kit';
+
+  const peeks = [...document.querySelectorAll<HTMLDetailsElement>('.peek')];
+  for (const peek of peeks) {
+    const rest = peek.querySelector<HTMLElement>('.rest')!;
+    const settle = () => (rest.inert = !peek.open);
+    peek.addEventListener('toggle', () => {
+      settle();
+      history.replaceState({ open: peeks.map((one) => one.open) }, '');
+      if (peek.open) return;
+      // Who closes it far down comes back to its top.
+      rest.scrollTop = 0;
+      if (peek.getBoundingClientRect().top < 0) peek.scrollIntoView({ behavior: 'instant' });
+    });
+    peek.addEventListener('click', ({ target }) => {
+      if (peek.open) return;
+      // A click on the part that sticks out opens it too.
+      if (target === peek) peek.open = true;
+      if (peek.classList.contains('fit')) peek.scrollIntoView({ behavior: lessMotion() ? 'instant' : 'smooth' });
+    });
+    settle();
+  }
+</script>
+
+<style>
+  .peek {
+    padding-bottom: var(--section);
+    scroll-margin-top: 1.25rem;
+    interpolate-size: allow-keywords;
+  }
+
+  /* A browser that does not know this shows nothing of what is closed. */
+  .peek::details-content {
+    display: block;
+    block-size: var(--top);
+    overflow: clip;
+    content-visibility: visible;
+    transition: block-size 600ms var(--out);
+  }
+
+  .peek[open]::details-content {
+    block-size: auto;
+  }
+
+  .peek:not([open]) {
+    cursor: pointer;
+  }
+
+  .fit {
+    --title: 5.25rem;
+    scroll-margin-top: 0;
+  }
+
+  /* The window without the bar, the title and a margin. */
+  .fit .rest {
+    max-height: max(var(--top), calc(100svh - var(--bar) - var(--title) - var(--margin)));
+    background: var(--stone);
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  .fit[open] .rest {
+    overflow-y: auto;
+  }
+
+  .fit summary {
+    min-height: var(--title);
+  }
+
+  /* It stays in sight, so that something long can be closed from anywhere. */
+  summary {
+    position: sticky;
+    top: var(--bar);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.75rem;
+    background: var(--ground);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .peek[open] .button span:first-child,
+  .peek:not([open]) .button span:last-child {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .peek::details-content {
+      transition: none;
+    }
+  }
+</style>

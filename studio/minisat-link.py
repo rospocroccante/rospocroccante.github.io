@@ -319,13 +319,14 @@ for x, y, wide, deep, high, material in (
 end()
 for hand in (-1, 1):
     wing(hand)
+foil(82, 214, (0, 41.5, 55), 0, body)  # the back, last, so that the other sheets keep their folds
 
 
 def pose(t):
-    """The satellite turns about its long axis, 40 degrees in all."""
-    body.rotation_euler.z = math.radians(40 * t - 42)
+    """The satellite turns about its long axis."""
+    body.rotation_euler.z = math.radians(-22) + math.tau * t
 
 
 craft.rotation_euler = (math.radians(-37), math.radians(15), 0)
 camera((0, 0, 0.210), SIZE, up=10, fill=0.59, low=0.08)
-shoot(pose)
+shoot(pose, part=0.6)

@@ -35,7 +35,9 @@
   box-sizing: border-box;
 }
 
+/* Everything is a tenth smaller than a browser would make it. */
 html {
+  font-size: 90%;
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: var(--bar);
 }
@@ -133,20 +135,26 @@ a {
   align-items: center;
   min-height: 3rem;
   padding: 0 1.25rem;
+  border: 0;
   background: var(--ink);
   color: var(--ground);
+  font-family: inherit;
   font-size: var(--small);
   font-weight: 550;
   text-decoration: none;
+  cursor: pointer;
   transition:
     background var(--quick),
     color var(--quick),
     transform var(--quick);
 }
 
-.button:hover {
-  background: var(--signal);
-  color: #fff;
+/* A finger leaves the last thing that it touched in this state, so only a pointer gets it. */
+@media (hover: hover) {
+  .button:hover {
+    background: var(--signal);
+    color: #fff;
+  }
 }
 
 .button:active {
@@ -158,9 +166,11 @@ a {
   color: var(--ink);
 }
 
-.button.plain:hover {
-  background: var(--ink);
-  color: var(--ground);
+@media (hover: hover) {
+  .button.plain:hover {
+    background: var(--ink);
+    color: var(--ground);
+  }
 }
 
 .dark .button:not(:hover) {
@@ -177,10 +187,11 @@ a {
   white-space: nowrap;
 }
 
-/* A photograph fills its place, and what moves in it lies on top. A finger scrolls up and down, and turns it sideways. */
+/* A photograph fills its place. A finger scrolls up and down, and what it does sideways turns the thing. */
 .photo {
   position: absolute;
   inset: 0;
+  container-type: size;
   background: var(--stone);
   touch-action: pan-y;
 }
@@ -192,6 +203,21 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* The film of a thing that turns. It lies over the middle of its photograph, which is 2880 by 1400, and as high. */
+[data-turn] canvas {
+  inset: 50% auto auto 50%;
+  width: auto;
+  height: max(100cqh, 100cqw * 1400 / 2880);
+  translate: -50% -50%;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+[data-turn] canvas.on {
+  opacity: 1;
+  transition: none;
 }
 
 .dark {

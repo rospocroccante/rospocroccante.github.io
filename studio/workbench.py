@@ -139,7 +139,7 @@ def outline(wide, high, radius, near=(5, 18)):
 
 def shell():
     """One sheet folded round four corners. At the front it turns inwards, to a frame round the drawers. Below it is a dark base."""
-    path = [(0, 75, 0.6), (0, 72, 0), (0, -66, 0), (0, -71.5, 0.3), (0, -72.6, 0.8), (0.75, -74.3, 1), (2.4, -75, 0.8), (3.6, -75, 0.2),
+    path = [(7, 75, 0), (1.2, 75, 0.35), (0, 74.4, 0.6), (0, 71, 0), (0, -66, 0), (0, -71.5, 0.3), (0, -72.6, 0.8), (0.75, -74.3, 1), (2.4, -75, 0.8), (3.6, -75, 0.2),
             (FRAME - 1.8, -75, 0.2), (FRAME - 0.5, -74.5, 0.9), (FRAME, -73.2, 0.6), (FRAME, -66, 0), (FRAME, -40, 0)]
     rings = []
     for inset, y, wear in path:
@@ -309,12 +309,7 @@ pour([(drawers[place], part, count, *room_) for place, part, count, room_ in (
     ((0, 1), washer(5.5, 2.6, 15, white), 84, near), ((1, 1), spring(1.4, 5, 8, 4, wire), 40, near),
     ((0, 3), nut(17, 8.4, 4.6, brass), 122, far), ((1, 2), washer(9.5, 4.5, 2.4, red), 62, near),
     ((0, 2), bolt(13, 8, 30, steel), 33, near), ((1, 3), twist_cap(blue), 37, near))])
-
-
-def pose(t):
-    """The drawer with the brass nuts comes out."""
-    drawers[0, 3].location.y = -33 - 65 * t
-
+drawers[0, 3].location.y = -65.5  # the one with the brass nuts is open
 
 camera((0, 0, 0.131), SIZE, up=15, fill=0.58)
-shoot(pose)
+shoot(turntable(), part=0.55)

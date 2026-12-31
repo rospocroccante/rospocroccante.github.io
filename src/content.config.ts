@@ -15,8 +15,21 @@ const projects = defineCollection({
     dark: z.boolean().default(false),
     /** Its place on the home page. */
     place: z.number(),
-    /** Its repositories on GitHub. When there are more, `part` says what each one is. */
-    code: z.array(z.strictObject({ repo: z.string(), part: z.string().optional() })).min(1),
+    /** A project from school stands apart on the home page, half hidden. */
+    school: z.boolean().default(false),
+    /**
+     * Its repositories on GitHub. When there are more, `part` says what each one is. The page shows the README, or else
+     * the `lines` of a file, written as in a link on GitHub: `server.py#L10-L30`.
+     */
+    code: z
+      .array(
+        z.strictObject({
+          repo: z.string(),
+          part: z.string().optional(),
+          lines: z.string().regex(/#L\d+-L\d+$/).optional(),
+        }),
+      )
+      .min(1),
   }),
 });
 

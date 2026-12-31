@@ -1,11 +1,11 @@
-"""Fiets of OV: a folded map of Amsterdam, half of it in the rain, and a small bicycle that rides just ahead of the shower.
+"""Fiets of OV: a folded map of Amsterdam, half of it in the rain, and a small bicycle that stands just ahead of the shower.
 
 The project plans a trip by bicycle or by public transport, and lays the rain radar over the minutes outside. So the bicycle,
-a painted metal miniature, follows its route over the map and the shower follows the bicycle: behind it the rain falls and
-the paper is wet, before it the paper is dry. pictures/amsterdam.py draws the map and knows the route.
+a painted metal miniature, stands on its route over the map with the shower behind it: there the rain falls and the paper is
+wet, before it the paper is dry. pictures/amsterdam.py draws the map and knows the route.
 
 The bicycle is built in the millimetres of a real one, from the place where the rear wheel touches the ground: x to the
-front, y away from the camera, z up. On the map x goes east and y goes north, in millimetres of paper from its middle.
+front, y to the left, z up. On the map x goes east and y goes north, in millimetres of paper from its middle.
 """
 import os
 import random
@@ -22,28 +22,29 @@ from studio import *
 REAR, FRONT, PEDALS = (0, 355), (1130, 355), (475, 300)  # mm: the three axles, as (x, z). The wheels are 28 inch
 STEER = (1065.6, 327.6)  # mm: the point of the steering axis next to the front axle, which the fork puts 70 mm ahead of it
 HEAD, SEAT = 67, 66  # degrees between the floor and the steering tube, and the floor and the seat tube
-LEAN = 6  # degrees that the stand lets it lean, away from the camera
+LEAN = 6  # degrees that the stand lets it lean, to the left
 MINI = 110 / 1840  # the miniature is 110 mm long, a real one 1840
-RIDE = -18, 58  # mm east of the middle of the map: where the rear wheel stands at t = 0 and at t = 1
+STAND = 20.7, 76.9  # mm east of the middle of the map: where the rear and the front wheel stand on the route
 
 # The paper
 WHITE = 0.46  # share of the light that white paper gives back. The studio shows its floor of 0.45 as nearly white
 WET_LIGHT, WET_COLOUR = 0.32, 1.7  # wet paper against dry: times the light, and times the saturation
-GAP = 26  # mm from the rear axle back to the first wet spots and the first rain
+SHOWER = -5  # mm east of the middle of the map: where the first wet spots are, and the first rain
 EDGE = 80  # mm over which the spots grow. From two thirds of it the paper is wet all over
 WANDER = 50  # mm that this edge wanders to and fro
 SPOT = 11  # mm between the first wet spots
 RIPPLE = 0.8  # mm: height of the ripples in the water on the paper
 
 # The rain
-STREAKS = 3500  # lines in the air
-LONG = 20, 60  # mm: the shortest line and the longest one
-HAIR = 0.8  # mm: how wide a line is
-SLANT = 7  # degrees from upright
-HIGH = 300  # mm above the floor, where the rain begins
-FALL = 37  # mm that it falls from one picture to the next
-TONE = 0.82, 0.62  # brightness of a line in front of the map, and in front of the wall
-NAME = 90, 148  # mm above the middle of the map, as the picture shows it: here the rain fades out, below the name of the project
+STREAKS = 170  # lines in the air. Every one makes the film of the turn heavier
+LONG = 30, 80  # mm: the shortest line and the longest one
+HAIR = 1.4  # mm: how wide a line is
+SLANT = 7  # degrees from upright, in the picture
+HIGH = 180  # mm above the floor, where the rain begins
+BESIDE = 35  # mm that it reaches over the edge of the map
+FALLS = 12  # times that a line falls while the map goes once round
+TONE = 1.5, 0.55  # brightness of a line in front of the wet paper, and in front of the dry paper, the floor and the wall
+NAME = 315, 398  # mm behind the middle of the map: over this part of the floor the rain fades out, below the name of the project
 
 UP = 35  # degrees that the camera looks down
 
@@ -99,10 +100,11 @@ def pipe(name, points, material, steps=0):
 def lug(start, towards, long, radius):
     """The sleeve that holds a tube of the frame where it meets another one."""
     way = (Vector(towards) - Vector(start)).normalized()
-    pipe('lug', [(*(Vector(start) + way * far), radius + more) for far, more in ((0, 2.4), (long * 0.75, 2.2), (long, 0.3))], black)
+    pipe('lug', [(*(Vector(start) + way * far), radius + more)
+                 for far, more in ((0, 2.4), (long * 0.75, 2.2), (long, 0.3))], black)
 
 
-def rods(name, lines, radius, material, parent=None):
+def rods(name, lines, radius, material):
     """Many thin rods as one part, each straight from one place to another."""
     curve = bpy.data.curves.new(name, 'CURVE')
     curve.dimensions, curve.bevel_depth, curve.bevel_resolution, curve.use_fill_caps = '3D', radius * MM, 3, True
@@ -111,7 +113,7 @@ def rods(name, lines, radius, material, parent=None):
         line.points.add(1)
         for spot, place in zip(line.points, ends):
             spot.co = (*metres(place), 1)
-    return put(name, curve, material, parent)
+    return put(name, curve, material)
 
 
 def soft(corners):
@@ -129,8 +131,8 @@ def soft(corners):
     return line
 
 
-def turn(name, section, material, at=(0, 0, 0), sweep=(0, 360), tilt=(90, 0, 0), parent=None, steps=180):
-    """A round part. `section` is one half of the cut through it, (radius, out), where out points to the camera.
+def turn(name, section, material, at=(0, 0, 0), sweep=(0, 360), tilt=(90, 0, 0), steps=180):
+    """A round part. `section` is one half of the cut through it, (radius, out), where out points to the right.
 
     A section that begins and ends on the axis gives a solid part, any other one a ring. With a smaller `sweep` the ring
     stays open. Another `tilt` points the axis somewhere else, (0, 0, 0) is upright.
@@ -158,7 +160,7 @@ def turn(name, section, material, at=(0, 0, 0), sweep=(0, 360), tilt=(90, 0, 0),
     bmesh.ops.recalc_face_normals(shape, faces=shape.faces)
     shape.to_mesh(mesh)
     shape.free()
-    thing = put(name, mesh, material, parent)
+    thing = put(name, mesh, material)
     thing.location = metres(at)
     thing.rotation_euler = [math.radians(a) for a in tilt]
     return finish(thing)
@@ -187,8 +189,8 @@ def belt(a, ra, b, rb, steps=24):
 
 
 start()
-SIZE = 0.40  # metres of the map that the square in the middle of the picture shows
-room(SIZE)
+SIZE = 0.40  # metres, for the room and its light
+floor = room(SIZE)
 window = studio_light(SIZE)['window'].data
 window.size, window.size_y = 0.4 * window.size, 0.4 * window.size_y  # a smaller window, for a firm shadow under the bicycle
 
@@ -207,35 +209,33 @@ red = paint('red', rgb('#861815'), 0.2, Coat_Weight=0.6)
 amber = paint('amber', rgb('#b8520f'), 0.5, grain=0.06, scale=300, Specular_IOR_Level=0.15)
 
 
-def wheel(name, axle, flange, wide, barrel):
+def wheel(axle, flange, wide, barrel):
     """A wheel of 36 spokes, crossed over three. `flange` and `wide` say where they hold on to the hub."""
-    made = handle(name)
-    turn('tyre', arc((335.5, 0), 19.5, -132, 132, 32), rubber, parent=made)
+    turn('tyre', arc((335.5, 0), 19.5, -132, 132, 32), rubber, off(axle))
     for side in (-1, 1):
-        turn('stripe', [(339, side * 18.6), (339, side * 19.4), (342.6, side * 18.6), (342.6, side * 17.8)], stripe, parent=made)
+        turn('stripe', [(339, side * 18.6), (339, side * 19.4), (342.6, side * 18.6), (342.6, side * 17.8)], stripe, off(axle))
     turn('rim', [(322, 15, 1), (311, 15, 3), (304, 8, 4), (304, -8, 4), (311, -15, 3), (322, -15, 1), (322, -13), (313, -12),
-                 (313, 12), (322, 13)], chrome, parent=made)
+                 (313, 12), (322, 13)], chrome, off(axle))
     lines, ends = [], []
     for n in range(36):
         side, back = 1 if n % 2 else -1, 1 if n % 4 < 2 else -1
-        hub = Vector(off(around((0, 0), 10 * n + 60 * back, flange), side * (wide + 1.4 * back)))
-        rim = Vector(off(around((0, 0), 10 * n, 306), side * 3))
+        hub = Vector(off(around(axle, 10 * n + 60 * back, flange), side * (wide + 1.4 * back)))
+        rim = Vector(off(around(axle, 10 * n, 306), side * 3))
         lines.append((hub, rim))
         ends.append((rim, rim + (hub - rim).normalized() * 11))
-    rods('spokes', lines, 2.6, steel, made)
-    rods('nipples', ends, 3.2, brass, made)
+    rods('spokes', lines, 2.6, steel)
+    rods('nipples', ends, 3.2, brass)
     half = [(0, wide + 6), (barrel * 0.8, wide + 6, 2), (barrel, wide + 2, 1), (flange + 4, wide + 1.6, 0.8),
             (flange + 4, wide - 1.6, 0.8), (barrel, wide - 3, 3)]
-    turn('hub', half + [(r, -out, *more) for r, out, *more in reversed(half)], steel, parent=made)
-    made.location = metres(off(axle))
-    return made
+    turn('hub', half + [(r, -out, *more) for r, out, *more in reversed(half)], steel, off(axle))
 
 
 def guard(name, axle, sweep, material, round_ends=()):
     """A mudguard: a bent sheet with a rolled edge. The ends in `round_ends`, 0 or 1 of the sweep, are round like a tongue."""
     sheet = arc((346.4, 0), 31.6, -60, 60, 24) + arc((346.4, 0), 30.3, 60, -60, 24)
     parts = [turn(name, sheet, material, off(axle), sweep, steps=360)]
-    parts += [turn(name + ' edge', arc((361.5, side * 27), 1.9, 0, 330, 10), material, off(axle), sweep, steps=360) for side in (-1, 1)]
+    parts += [turn(name + ' edge', arc((361.5, side * 27), 1.9, 0, 330, 10), material, off(axle), sweep, steps=360)
+              for side in (-1, 1)]
     for spot in (spot for part in parts for spot in part.data.vertices):
         x, z, out = (c / MM for c in spot.co)
         far, angle = math.hypot(x, z), (math.degrees(math.atan2(z, x)) + 90) % 360 - 90
@@ -245,15 +245,17 @@ def guard(name, axle, sweep, material, round_ends=()):
         spot.co = metres((*around((0, 0), angle, far), out * slim))
 
 
-rear, front = wheel('rear wheel', REAR, 29, 30, 24), wheel('front wheel', FRONT, 19, 35, 11)
-wheels = set(bpy.data.objects)
+around_it = set(bpy.data.objects)
+wheel(REAR, 29, 30, 24)
+wheel(FRONT, 19, 35, 11)
 
 # The frame: steel tubes in lugs.
 pipe('seat tube', [(*off(PEDALS), 14.3), (*off(seat(572)), 14.3)], black)
 pipe('down tube', [(*off(PEDALS), 14.3), (*off(head(458)), 14.3)], black)
 pipe('top tube', [(*off(spot), 13) for spot in (head(618), (765, 806), (696, 715), (612, 636), (512, 573), seat(250))], black, 12)
-for place, towards, long, radius in ((head(458), PEDALS, 58, 14.3), (head(618), (772, 816), 58, 13), (seat(250), (500, 567), 44, 13),
-                                     (seat(276), PEDALS, 52, 14.3), (seat(224), seat(400), 52, 14.3), (seat(576), PEDALS, 48, 14.3)):
+for place, towards, long, radius in ((head(458), PEDALS, 58, 14.3), (head(618), (772, 816), 58, 13),
+                                     (seat(250), (500, 567), 44, 13), (seat(276), PEDALS, 52, 14.3),
+                                     (seat(224), seat(400), 52, 14.3), (seat(576), PEDALS, 48, 14.3)):
     lug(off(place), off(towards), long, radius)
 upright = dict(at=off(STEER), tilt=(0, HEAD - 90, 0))
 turn('head tube', [(0, 425), (17.5, 425, 1), (17.5, 645, 1), (0, 645)], black, **upright)
@@ -281,7 +283,8 @@ for a in (30, 52, 74, 96, 118):
 # The rack.
 rail = [(234, 30), (212, 50), (120, 60), (0, 62), (-120, 62), (-186, 56), (-204, 30), (-206, 0)]
 pipe('rack', [(x, y, 772, 6) for x, y in rail] + [(x, -y, 772, 6) for x, y in reversed(rail[:-1])], black, 8)
-rods('rack bars', [((206, y, 772), (-205, y, 772)) for y in (-24, 0, 24)] + [((x, -62, 770), (x, 62, 770)) for x in (120, 0, -120)], 4, black)
+rods('rack bars', [((206, y, 772), (-205, y, 772)) for y in (-24, 0, 24)]
+     + [((x, -62, 770), (x, 62, 770)) for x in (120, 0, -120)], 4, black)
 for y in (-1, 1):
     pipe('rack stay', [(-118, y * 62, 770, 5.5), (-60, y * 66, 562, 5.5), (0, y * 71, 357, 5.5)], black, 8)
 turn('reflector', [(0, -4), (22, -4, 1), (22, 4, 2), (0, 4)], red, (-214, 0, 754), tilt=(0, -90, 0))
@@ -304,7 +307,8 @@ for y, angle in ((-1, -26), (1, 154)):
     for end in (97, 187):
         plate('pedal bar', belt((foot[0] - 25, foot[1]), 6, (foot[0] + 25, foot[1]), 6), y * end, 3, steel, 0.8)
         for side in (-1, 1):
-            drum('pedal nut', 4 * MM, 7 * MM, metres((foot[0] + side * 25, y * end, foot[1])), steel, bevel=0.0006, sides=6, axis='Y')
+            drum('pedal nut', 4 * MM, 7 * MM, metres((foot[0] + side * 25, y * end, foot[1])),
+                 steel, bevel=0.0006, sides=6, axis='Y')
     drum('pedal cap', 9 * MM, 9 * MM, metres(off(foot, y * 189)), chrome, bevel=0.002, axis='Y')
     drum('rear nut', 9 * MM, 9 * MM, metres(off(REAR, y * 77)), steel, bevel=0.0008, sides=6, axis='Y')
 
@@ -313,8 +317,8 @@ pipe('stand', [(392, 40, 300, 8), (374, 74, 232, 8), (344, 128, 104, 7.5), (326,
 pipe('stand foot', [(330, 153, 42, 9), (321, 166.4, 15.1, 9)], rubber)
 
 # The saddle: thick leather over a steel frame, on two springs.
-form = through([(17, 974, 32), (24, 984, 40), (28, 984, 46), (34, 980, 50), (47, 976, 53), (71, 976, 52), (95, 981, 47), (105, 986, 42),
-                (100, 986, 36)], 12)
+form = through([(17, 974, 32), (24, 984, 40), (28, 984, 46), (34, 980, 50), (47, 976, 53), (71, 976, 52), (95, 981, 47),
+                (105, 986, 42), (100, 986, 36)], 12)
 
 
 def saddle(u, angle):
@@ -339,12 +343,12 @@ for u, a in [(0.955, a) for a in (-66, -42, -14, 14, 42, 66)] + [(0.05, a) for a
 pipe('seat post', [(*off(seat(560)), 12.7), (*off(seat(664)), 12.7)], chrome)
 drum('saddle clamp', 14 * MM, 52 * MM, metres((204, 0, 908)), steel, bevel=0.002, axis='Y')
 for y in (-1, 1):
-    pipe('rail', [(128, y * 58, 914, 3.6), (164, y * 34, 906, 3.6), (206, y * 21, 908, 3.6), (262, y * 19, 926, 3.6), (326, y * 8, 958, 3.6)],
-         steel, 8)
-    pipe('spring', [(128 + 15 * math.cos(a / 4), y * 58 + 15 * math.sin(a / 4), 914 + 50 * a / 126, 2.7) for a in range(127)], steel)
-standing = set(bpy.data.objects) - wheels
+    pipe('rail', [(128, y * 58, 914, 3.6), (164, y * 34, 906, 3.6), (206, y * 21, 908, 3.6), (262, y * 19, 926, 3.6),
+                  (326, y * 8, 958, 3.6)], steel, 8)
+    pipe('spring', [(128 + 15 * math.cos(a / 4), y * 58 + 15 * math.sin(a / 4), 914 + 50 * a / 126, 2.7)
+                    for a in range(127)], steel)
 
-# Everything that turns with the handlebars.
+# The fork, the handlebars and the lamp.
 turn('crown race', [(0, 390), (17, 390, 2), (17, 412, 2), (0, 412)], black, **upright)
 drum('fork crown', 14 * MM, 106 * MM, metres(off(head(396))), black, bevel=0.009, axis='Y')
 for y in (-1, 1):
@@ -365,7 +369,8 @@ half = [(3, 45, 0), (24, 105, 10), (34, 170, 32), (8, 232, 50), (-60, 270, 52), 
 bar = [(a, -out, up) for a, out, up in reversed(half)] + [(0, 0, 0)] + half
 pipe('handlebar', [(x + a, out, z + up, 11) for a, out, up in bar], chrome, 10)
 for y in (-1, 1):
-    pipe('grip', [(x + a, y * out, z + up, r) for a, out, up, r in ((-176, 289.5, 37, 15), (-200, 291.5, 33, 16), (-250, 294.6, 23, 16.5),
+    pipe('grip', [(x + a, y * out, z + up, r) for a, out, up, r in ((-176, 289.5, 37, 15), (-200, 291.5, 33, 16),
+                                                                    (-250, 294.6, 23, 16.5),
                                                                     (-296, 297, 13, 16), (-306, 297.4, 11, 13))], leather, 6)
 bell = dict(at=(x - 62, -270, z + 66), tilt=(12, -8, 0))
 turn('bell', [(0, 0), (30, 0, 1), (30, 5, 4), (24, 20, 9), (0, 27)], chrome, **bell)
@@ -375,7 +380,7 @@ turn('lamp', [(0, -58), (15, -58, 6), (31, -40, 12), (37.5, -8, 12), (38, 20, 1)
 turn('lamp ring', [(33, 18), (41, 18, 2), (42, 25, 3), (38, 31, 3), (33, 30)], chrome, **lamp)
 turn('lamp glass', [(0, 20), (34, 20), (34, 27, 4), (16, 33, 8), (0, 33.5)], glass, **lamp)
 pipe('lamp arm', [(*off(head(*spot)), 5) for spot in ((660, 12), (662, 40), (648, 62), (610, 72), (580, 78))], black, 8)
-steered = set(bpy.data.objects) - wheels - standing
+parts = set(bpy.data.objects) - around_it
 
 # The map: a sheet of paper that was folded in six by three, and lies open again.
 FOLDS_X, FOLDS_Y = (-200, -100, 0, 100, 200), (-75, 75)
@@ -387,7 +392,9 @@ def lift(x, y):
     ridge = lambda off, high, wide: high * np.exp(-np.hypot(off, 0.5) / wide)
     valley = lambda off, high, wide: high * np.hypot(off, 0.4) / wide * np.exp(1 - np.hypot(off, 0.4) / wide)
     z = 0.7 + 0.35 * np.sin(x / 23 + 1) * np.sin(y / 29 + 2) + 0.12 * np.sin(x / 7.3 + y / 11)
-    for fold, at, high, wide in zip((valley, ridge, valley, ridge, valley), FOLDS_X, (1.7, 5.4, 1.5, 4.6, 1.9), (15, 25, 15, 24, 15)):
+    # The folds in the wet paper, the first two, are lower. Steep ones would mirror the window as hard white bands.
+    for fold, at, high, wide in zip((valley, ridge, valley, ridge, valley), FOLDS_X, (1.0, 3.2, 1.5, 4.6, 1.9),
+                                    (15, 25, 15, 24, 15)):
         z = z + fold(x - at, high, wide) * (1 + 0.18 * np.sin(y / 61 + at))
     for fold, at, high, wide in zip((valley, ridge), FOLDS_Y, (0.7, 3.4), (16, 20)):
         z = z + fold(y - at, high, wide) * (1 + 0.25 * np.sin(x / 47 + at))
@@ -404,10 +411,7 @@ def lines(size, folds):
 
 
 def printed_paper():
-    """Matt paper with the map on it. Where the rain has been it is wet: darker, fuller in colour and glossy.
-
-    Gives also the node that says how far the rain has come, in metres east of the middle of the map.
-    """
+    """Matt paper with the map on it. Where the rain has been it is wet: darker, fuller in colour and glossy."""
     made = paint('print', (WHITE, WHITE, WHITE), 0.6, Coat_Roughness=0.05, Specular_IOR_Level=0.3)
     tree = made.node_tree
 
@@ -425,9 +429,10 @@ def printed_paper():
 
     sums = lambda operation, *values: add('Math', *values, operation=operation)
     ramp = lambda *values: add('MapRange', *values, interpolation_type='SMOOTHSTEP')
-    place, reach = add('TexCoord').outputs['Object'], add('Value')
+    place = add('TexCoord').outputs['Object']
     wander = add('TexNoise', Vector=place, Scale=16.0, Detail=5.0)
-    behind = sums('ADD', sums('SUBTRACT', reach, add('SeparateXYZ', place)), sums('MULTIPLY_ADD', wander, WANDER * MM, -WANDER * MM / 2))
+    behind = sums('ADD', sums('SUBTRACT', SHOWER * MM, add('SeparateXYZ', place)),
+                  sums('MULTIPLY_ADD', wander, WANDER * MM, -WANDER * MM / 2))
     # The first drops leave single spots. Further behind the front they run together.
     spots = add('TexVoronoi', Vector=place, Scale=1 / (SPOT * MM))
     luck = add('SeparateColor', spots.outputs['Color'])
@@ -442,9 +447,10 @@ def printed_paper():
     dry = add('MixRGB', 1.0, ink, (WHITE, WHITE, WHITE, 1), blend_type='MULTIPLY')
     colour = add('MixRGB', wet, dry, add('HueSaturation', Saturation=WET_COLOUR, Value=WET_LIGHT, Color=dry))
     ripples = add('Bump', Strength=1.0, Distance=RIPPLE * MM, Height=add('TexNoise', Vector=place, Scale=70.0, Detail=2.0))
-    for key, node in (('Base Color', colour), ('Roughness', add('MapRange', wet, 0.0, 1.0, 0.6, 0.3)), ('Coat Weight', wet), ('Coat Normal', ripples)):
+    for key, node in (('Base Color', colour), ('Roughness', add('MapRange', wet, 0.0, 1.0, 0.6, 0.3)),
+                      ('Coat Weight', wet), ('Coat Normal', ripples)):
         tree.links.new(node.outputs[0], tree.nodes['Principled BSDF'].inputs[key])
-    return made, reach
+    return made
 
 
 def sheet(material):
@@ -456,7 +462,8 @@ def sheet(material):
     y = np.where(u * v > 0, np.sign(y) * (DOWN / 2 - bow + bow * v * np.sqrt(1 - u * u / 2)), y)
     spots = np.stack([x, y, lift(x, y)], -1).reshape(-1, 3) * MM
     mesh = bpy.data.meshes.new('map')
-    mesh.from_pydata(spots.tolist(), [], [(n, n + 1, n + wide + 1, n + wide) for r in range(tall - 1) for n in range(r * wide, r * wide + wide - 1)])
+    mesh.from_pydata(spots.tolist(), [], [(n, n + 1, n + wide + 1, n + wide)
+                                          for r in range(tall - 1) for n in range(r * wide, r * wide + wide - 1)])
     corner = np.array([loop.vertex_index for loop in mesh.loops])
     places = np.stack([x.ravel() / ACROSS + 0.5, y.ravel() / DOWN + 0.5], -1)[corner]
     mesh.uv_layers.new(name='print').data.foreach_set('uv', places.ravel())
@@ -467,19 +474,16 @@ def sheet(material):
     thick.thickness, thick.offset = 0.6 * MM, -1
 
 
-# The way of the wheels: the route with its corners a little rounder, as (x, y) for every millimetre.
-corners = np.array([paper(*spot) for spot in ROUTE])
-far = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(corners, axis=0).T))])
-way = np.stack([np.interp(np.arange(0, far[-1]), far, corners[:, n]) for n in (0, 1)], -1)
-soften = np.exp(-np.linspace(-3, 3, 37) ** 2 / 2)
-way = np.stack([np.convolve(np.pad(way[:, n], 18, 'edge'), soften / soften.sum(), 'valid') for n in (0, 1)], -1)
-BASE = (FRONT[0] - REAR[0]) * MINI  # mm from axle to axle
-START, END = (float(np.argmin(abs(way[:, 0] - x))) for x in RIDE)
-
-
-def on_way(s):
-    """The place on the map after `s` millimetres of the route."""
-    return np.array([np.interp(s, np.arange(len(way)), way[:, n]) for n in (0, 1)])
+# Stand the bicycle on the route.
+east, north = np.array([paper(*spot) for spot in ROUTE]).T
+rear, front = (np.array((x, np.interp(x, east, north))) for x in STAND)
+low, high = (float(lift(*spot)) for spot in (rear, front))
+bike = handle('bike', metres((*rear, low)))
+bike.rotation_euler = math.radians(-LEAN), -math.asin((high - low) / math.dist(rear, front)), math.atan2(*(front - rear)[::-1])
+bike.scale = [MINI] * 3
+for part in parts:
+    part.parent = bike
+sheet(printed_paper())
 
 
 def smooth(low, high, v):
@@ -489,18 +493,19 @@ def smooth(low, high, v):
 
 
 def rain():
-    """The lines of rain as one part: narrow ribbons that face the camera, five places long.
+    """The lines of rain as one part: narrow ribbons, five places long. They hang in the room and do not turn with the table.
 
-    Gives also what `fall` needs of each line: where it lands, where in its fall it is, how long it is and how clear.
+    Gives also what `fall` needs of each line: where on the map it lands, where in its fall it is, how long it is and how clear.
     """
     falls = []
     while len(falls) < STREAKS:
-        x = random.uniform(-335, 120)
-        if random.random() < 0.7 + 0.3 * smooth(0, -200, x):  # denser at the left
-            falls.append((x, random.uniform(-DOWN / 2 - 10, DOWN / 2 + 10), random.uniform(0, HIGH + LONG[1]), random.uniform(*LONG),
-                          random.uniform(0.35, 1)))
+        x, y = random.uniform(-ACROSS / 2 - BESIDE, SHOWER), random.uniform(-DOWN / 2 - BESIDE, DOWN / 2 + BESIDE)
+        inside = min(x + ACROSS / 2 + BESIDE, SHOWER - x, DOWN / 2 + BESIDE - abs(y))
+        if random.random() < smooth(0, 2 * BESIDE, inside):  # thinner towards its edge
+            falls.append((x, y, random.uniform(0, HIGH + LONG[1]), random.uniform(*LONG), random.uniform(0.7, 1)))
     mesh = bpy.data.meshes.new('rain')
-    mesh.from_pydata([(0, 0, 0)] * (10 * STREAKS), [], [(n, n + 1, n + 3, n + 2) for line in range(0, 10 * STREAKS, 10) for n in range(line, line + 8, 2)])
+    mesh.from_pydata([(0, 0, 0)] * (10 * STREAKS), [],
+                     [(n, n + 1, n + 3, n + 2) for line in range(0, 10 * STREAKS, 10) for n in range(line, line + 8, 2)])
     made = bpy.data.materials.new('line of rain')
     new, link = made.node_tree.nodes.new, made.node_tree.links.new
     nothing, light, mix = new('ShaderNodeBsdfTransparent'), new('ShaderNodeEmission'), new('ShaderNodeMixShader')
@@ -512,60 +517,36 @@ def rain():
     link(nothing.outputs[0], mix.inputs[1])
     link(light.outputs[0], mix.inputs[2])
     link(mix.outputs[0], made.node_tree.nodes['Material Output'].inputs['Surface'])
-    thing = put('rain', mesh, made)
+    thing = put('rain', mesh, made, floor)
     thing.visible_shadow = thing.visible_diffuse = False
     return mesh, np.array(falls)
 
 
-def fall(edge, t):
-    """Lets the rain fall. It is seen left of `edge`, and not where the name of the project stands."""
+def fall(t):
+    """Lets the rain fall. Each line stays over its place on the map, and is a ribbon that faces the camera at every angle.
+
+    What the camera sees behind a line decides how it looks: white before the wet paper, grey before anything lighter, and
+    gone where the name of the project stands.
+    """
     x, y, begin, long, clear = falls.T[:, :, None]
-    z = (begin - t * (FRAMES - 1) * FALL) % (HIGH + LONG[1]) - LONG[1] + long * np.array([0, 0.25, 0.5, 0.75, 1])
-    middle = np.stack([x - z * math.tan(math.radians(SLANT)), np.broadcast_to(y, z.shape), z], -1)
-    ribbon = np.stack([middle - (HAIR / 2, 0, 0), middle + (HAIR / 2, 0, 0)], 2)
-    down, level, away = math.sin(math.radians(UP)), math.cos(math.radians(UP)), bpy.context.scene.camera.location.length / MM
-    up = (down * y + level * z) * away / (away + level * y - down * z)  # how high it stands in the picture
-    clear = clear * np.array([0, 0.8, 1, 0.8, 0]) * smooth(0, 10, edge - x) * smooth(-335, -280, x) * (1 - smooth(*NAME, up))
-    tone = TONE[0] + (TONE[1] - TONE[0]) * smooth(100, 122, up)  # the wall begins behind the far edge of the map
+    c, s = math.cos(math.tau * t), math.sin(math.tau * t)
+    z = (begin - t * FALLS * (HIGH + LONG[1])) % (HIGH + LONG[1]) - LONG[1] + long * np.array([0, 0.25, 0.5, 0.75, 1])
+    line = np.stack(np.broadcast_arrays(x * c - y * s - z * math.tan(math.radians(SLANT)), x * s + y * c, z))
+    eye = np.array(bpy.context.scene.camera.location)[:, None, None] / MM
+    right, back, _ = eye + (line - eye) * eye[2] / (eye[2] - z)  # the place on the floor behind it
+    east, north = right * c + back * s, back * c - right * s  # the same place on the map
+    wet = smooth(-5, 5, np.min([east + ACROSS / 2, SHOWER - 0.6 * EDGE - east, DOWN / 2 - abs(north)], 0))
+    tone = TONE[1] + (TONE[0] - TONE[1]) * wet
+    name = smooth(*NAME, back - 0.44 * right)  # it stands at the left, so its limit slants
+    clear = clear * np.array([0, 0.8, 1, 0.8, 0]) * (1 - smooth(HIGH * 0.75, HIGH, z)) * (1 - name)
+    ribbon = np.stack([line.transpose(1, 2, 0) - (HAIR / 2, 0, 0), line.transpose(1, 2, 0) + (HAIR / 2, 0, 0)], 2)
     shower.vertices.foreach_set('co', (ribbon * MM).ravel())
     shower.attributes['clear'].data.foreach_set('value', np.repeat(clear.ravel(), 2))
     shower.attributes['tone'].data.foreach_set('value', np.repeat(tone.ravel(), 2))
     shower.update()
 
 
-# Hang the bicycle together, and make the map and the rain.
-bike, neck, bars = handle('bike'), handle('neck', metres(off(STEER))), handle('bars')
-neck.rotation_euler.y = math.radians(HEAD - 90)
-neck.parent, bars.parent = bike, neck
-bpy.context.view_layer.update()
-for thing in [*standing, rear]:
-    thing.parent = bike
-for thing in [*steered, front]:
-    thing.parent, thing.matrix_parent_inverse = bars, neck.matrix_world.inverted()
-bike.scale = [MINI] * 3
-print_and_paper, wet_to = printed_paper()
-sheet(print_and_paper)
 random.seed(4)
 shower, falls = rain()
-
-
-def pose(t):
-    """The bicycle rides along its route with both wheels on the line, and the rain stays right behind it."""
-    s = START + (END - START) * t
-    back = on_way(s)
-    ahead = next(a for a in np.arange(s + BASE * 0.9, len(way), 0.05) if math.dist(on_way(a), back) >= BASE)
-    fore = on_way(ahead)
-    heading = math.atan2(*(fore - back)[::-1])
-    low, high = float(lift(*back)), float(lift(*fore))
-    bike.location = metres((*back, low))
-    bike.rotation_euler = math.radians(-LEAN), -math.asin((high - low) / BASE), heading
-    rear.rotation_euler.y, front.rotation_euler.y = s / (REAR[1] * MINI), ahead / (FRONT[1] * MINI)
-    course = on_way(ahead + 4) - on_way(ahead - 4)
-    bars.rotation_euler.z = math.atan2(*course[::-1]) - heading
-    edge = back[0] - GAP
-    wet_to.outputs[0].default_value = edge * MM
-    fall(edge, t)
-
-
-camera((0, 0, 0), 0.30, up=UP, fill=0.72, low=0.075, lens=135, fstop=22)  # 30 cm of the map fill 0.72 of the height
-shoot(pose)
+camera((0, 0, 0), 0.30, up=UP, fill=0.48, low=0.105, lens=135, fstop=22)  # 30 cm of the map fill 0.48 of the height
+shoot(turntable(fall), part=0.7)

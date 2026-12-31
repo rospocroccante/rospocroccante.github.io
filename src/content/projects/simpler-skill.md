@@ -7,4 +7,6 @@ code:
   - { repo: simpler-skill }
 ---
 
-Ask an agent about something hard and you often get a page of terms. With this skill it answers with one thing from daily life, such as the buzzer that a restaurant gives you while you wait, and says where the comparison stops being true. I wrote it first for people who lose the thread in long explanations.
+The definition of a hard word is often made of other hard words. With this skill an AI agent picks one comparison from daily life and stays with it to the end. A program that waits without standing still, for example, is explained with the buzzer that a restaurant gives you.
+
+Every comparison fails somewhere, so the agent has to say where. It also draws a small picture in text and closes with a few questions. I wrote it first for people who lose the thread in long explanations. The skill is one page of text. Whoever changes the method has to show first that an agent fails without the change.

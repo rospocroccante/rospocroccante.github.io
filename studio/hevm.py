@@ -226,13 +226,13 @@ put('hairs', hairs, bristle, brush)
 
 
 def pose(t):
-    """The robot turns on the spot, so its wheels roll against each other. The laser looks from one side to the other."""
-    yaw = math.radians(25 * t - 28.5)
-    robot.rotation_euler.z = yaw
-    laser.rotation_euler.z = math.radians(180 * (t - 0.5))
+    """The robot turns on the spot, so its wheels roll against each other. The laser goes round twice."""
+    laser.rotation_euler.z = 2 * math.tau * t
     for side, wheel in wheels:
-        wheel.rotation_euler.x = -side * yaw * 151 / 35
+        wheel.rotation_euler.x = -side * math.tau * t * 4.3  # 151 mm from the middle, 35 mm high, and a whole number of ribs
 
+
+robot.rotation_euler.z = math.radians(-16)
 
 camera((0, 0, 0.045), SIZE, up=14, fill=0.72, focus=(0, -0.09, 0.07))
-shoot(pose)
+shoot(turntable(pose))

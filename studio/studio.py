@@ -3,8 +3,8 @@
 Lengths are metres. `size` is the length of the thing in front of the camera. The room and the lamps grow with it, so a
 motor of 3 cm and a robot of 35 cm get the same soft light.
 
-A scene builds its thing and hands `shoot` a function `pose(t)`. On the site `t` follows the pointer from the left edge
-of the picture, 0, to the right edge, 1. At 0.5 the thing stands as in the still picture.
+A scene builds its thing and puts it on the `turntable`. There `t` goes from 0 to 1, once round. At 0 the thing stands as
+in the still picture. On the site it turns with the pointer.
 """
 import json
 import math
@@ -14,12 +14,13 @@ import time
 import urllib.request
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MM = 0.001
 WIDE = (2880, 1400)
-FRAMES = 31
+TURN = 934  # pixels, the height of the pictures of a turn
+DEGREES = 360
 
 
 def options(**given):
@@ -283,29 +284,54 @@ def camera(aim, size, side=0.0, up=10.0, fill=0.58, low=0.07, lens=90, fstop=11.
     return thing
 
 
-def shoot(pose=lambda t: None, exposure=0.0):
+def turntable(pose=lambda t: None, at=(0, 0)):
+    """Puts everything but the studio itself on a table that goes once round, about the upright through `at`.
+
+    `pose(t)` moves what also moves by itself. It has to end as it begins, because the turn has no end.
+    """
+    table = handle('table', (*at, 0))
+    for thing in bpy.context.scene.objects:
+        if thing.type not in ('LIGHT', 'CAMERA') and thing.name != 'room' and thing != table and not thing.parent:
+            thing.parent, thing.matrix_parent_inverse = table, Matrix.Translation((-at[0], -at[1], 0))
+
+    def turned(t):
+        table.rotation_euler.z = math.tau * t
+        pose(t)
+
+    return turned
+
+
+def shoot(pose=lambda t: None, exposure=0.0, part=0.5):
     """Takes the pictures that the command line asks for.
 
-    out=still.png [t=0.5] [scale=1] [samples=192]   one picture, or several with t=0,0.5,1: still-0.png, still-1.png ...
-    reel=folder [scale=0.5556] [samples=96]         all the frames, 00.png to 30.png
+    out=still.png [t=0] [scale=1] [samples=192]      one picture, or several with t=0,0.25,0.5: still-0.png, still-1.png ...
+    turn=folder [first=0] [step=1] [count=360]       once round, one picture for each degree: 000.png to 359.png
+
+    The pictures of the turn show only the middle of the still, `part` of its width. Nothing may change outside of it.
     """
-    asked = options(out='still.png', reel='', t='0.5', scale=0.0, samples=0)
+    asked = options(out='still.png', turn='', t='0', scale=0.0, samples=0, first=0, step=1, count=DEGREES)
     scene = bpy.context.scene
-    scale = asked['scale'] or (0.5556 if asked['reel'] else 1.0)
-    scene.render.resolution_x, scene.render.resolution_y = (2 * round(side * scale / 2) for side in WIDE)
-    scene.render.resolution_percentage = 100
-    scene.cycles.samples = asked['samples'] or (96 if asked['reel'] else 192)
+    scale = asked['scale'] or (TURN / WIDE[1] if asked['turn'] else 1.0)
+    render = scene.render
+    render.resolution_x, render.resolution_y = (2 * round(side * scale / 2) for side in WIDE)
+    render.resolution_percentage = 100
+    render.image_settings.file_format, render.image_settings.color_mode = 'PNG', 'RGB'
+    scene.cycles.samples = asked['samples'] or (32 if asked['turn'] else 192)
     scene.view_settings.exposure = exposure
-    scene.render.image_settings.file_format, scene.render.image_settings.color_mode = 'PNG', 'RGB'
-    begun = time.time()
-    if asked['reel']:
-        jobs = [(n / (FRAMES - 1), os.path.join(asked['reel'], f'{n:02}.png')) for n in range(FRAMES)]
+    if asked['turn']:
+        whole, wide = render.resolution_x, 2 * round(render.resolution_x * part / 2)  # both even, so the middle stays the middle
+        render.use_border = render.use_crop_to_border = True
+        render.border_min_x, render.border_max_x = ((whole + side * wide) / 2 / whole + 1e-5 for side in (-1, 1))
+        render.border_min_y, render.border_max_y = 0, 1
+        turn = range(asked['first'], DEGREES, asked['step'])[:asked['count']]
+        jobs = [(n / DEGREES, os.path.join(asked['turn'], f'{n:03}.png')) for n in turn]
     else:
         poses, (path, end) = [float(t) for t in asked['t'].split(',')], os.path.splitext(asked['out'])
         jobs = [(t, f'{path}-{n}{end}' if len(poses) > 1 else path + end) for n, t in enumerate(poses)]
+    begun = time.time()
     for t, path in jobs:
         pose(t)
-        scene.render.filepath = os.path.abspath(path)
+        render.filepath = os.path.abspath(path)
         bpy.ops.render.render(write_still=True)
     print(f'{len(jobs)} taken in {time.time() - begun:.1f} s')
 

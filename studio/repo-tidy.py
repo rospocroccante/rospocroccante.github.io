@@ -168,15 +168,8 @@ for n in range(9):  # too many folders, so the lid does not close
 done = card('Slides,\nsummer 1987', 17)
 done.parent, done.location = full, (0, -0.8 * MM, -0.6 * MM)
 new = card('Letters\nto keep', 17)
-new.parent = empty
-
-
-def pose(t):
-    """The card goes down into its frame, a little askew at first."""
-    out = 1 - t
-    new.location = (0, -0.8 * MM, (-0.6 + 26 * out) * MM)
-    new.rotation_euler.y = math.radians(1.6 * out)
-
+new.parent = empty  # on its way into the frame, a little askew
+new.location, new.rotation_euler.y = (0, -0.8 * MM, 12.4 * MM), math.radians(0.8)
 
 camera((0, 0, 0.125), SIZE, side=-20, up=13, fill=0.60)
-shoot(pose)
+shoot(turntable(), part=0.65)

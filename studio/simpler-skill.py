@@ -141,13 +141,13 @@ high.rotation_euler.z, high.parent = math.radians(-135 - 35 + 10), lean
 
 
 def pose(t):
-    """The light starts at the back, comes round on the right, is in front at half time and leaves on the left."""
-    head = math.pi / 2 - 2 * math.pi * t
+    """The light runs round against the turn, twice. In the still picture its head is in front."""
+    head = -math.pi / 2 - 2 * math.tau * t
     for a, (_, hot, plain) in lamps:
-        behind = (a - head) % (2 * math.pi) / (2 * math.pi)  # 0 at the head, 1 all the way round
+        behind = (a - head) % math.tau / math.tau  # 0 at the head, 1 all the way round
         power = max(0.0, 1 - behind / 0.7) ** 0.6
         hot.default_value, plain.default_value = 300 * power, 7.5 * power
 
 
 camera((-0.006, 0.004, 0.030), 0.1, side=-28, up=55, fill=0.5)
-shoot(pose, exposure=-0.5)
+shoot(turntable(pose, at=(-0.003, 0.0095)), exposure=-0.5, part=0.6)

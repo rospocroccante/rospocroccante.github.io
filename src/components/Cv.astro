@@ -1,0 +1,245 @@
+---
+/** The CV, for people. Whoever finds the robot in the picture holds the key to it, see src/scripts/cv.ts. */
+import { getImage } from 'astro:assets';
+import Sheet from './Sheet.astro';
+
+const files = import.meta.glob<ImageMetadata>('../assets/robots/*.webp', { eager: true, import: 'default' });
+const pictures = await Promise.all(
+  Object.values(files).map(async (src) => (await getImage({ src, width: 1000, format: 'webp', quality: 82 })).src),
+);
+const four = [0, 1, 2, 3];
+---
+
+<section id="cv">
+  <div class="wrap grid">
+    <h2 class="head">CV</h2>
+    <div class="desk">
+      <div class="panel">
+        <label><input type="checkbox" data-box /> I am not a robot</label>
+        <form data-check hidden>
+          <fieldset data-picture>
+            <legend>Select all squares with a robot</legend>
+            <div class="squares" data-squares={pictures.join(' ')}>
+              {
+                four.map((y) =>
+                  four.map((x) => (
+                    <input
+                      type="checkbox"
+                      value={4 * y + x}
+                      aria-label={`Row ${y + 1}, column ${x + 1}`}
+                      style={`background-position: ${(x * 100) / 3}% ${(y * 100) / 3}%`}
+                    />
+                  )),
+                )
+              }
+            </div>
+          </fieldset>
+          <label class="question" data-question hidden>
+            What do bees make?
+            <input type="text" autocomplete="off" autocapitalize="off" data-word />
+          </label>
+          <div class="buttons">
+            <button class="button">Verify</button>
+            <button class="button light" type="button" data-another>New picture</button>
+            <button class="button light" type="button" data-words aria-label="Answer in words">In words</button>
+          </div>
+        </form>
+        <p class="said" role="status" data-said></p>
+        <noscript><p>The check needs JavaScript.</p></noscript>
+      </div>
+      <a class="button" data-pdf hidden>Download the PDF</a>
+    </div>
+  </div>
+  <div class="paper wrap" data-paper hidden><Sheet data-sheet /></div>
+</section>
+
+<script>
+  import '../scripts/cv';
+</script>
+
+<style>
+  section {
+    --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.3 3.3L13 4.8' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E");
+    padding-bottom: var(--section);
+    scroll-margin-top: 2rem;
+  }
+
+  h2 {
+    grid-column: 1 / 6;
+  }
+
+  .desk {
+    grid-column: 7 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gutter);
+  }
+
+  .panel {
+    width: min(100%, 27rem);
+    padding: 1.125rem;
+    background: var(--panel);
+  }
+
+  .panel > label {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-size: var(--lead);
+    letter-spacing: -0.012em;
+    cursor: pointer;
+  }
+
+  input[type='checkbox'] {
+    appearance: none;
+    margin: 0;
+    cursor: pointer;
+    forced-color-adjust: none;
+  }
+
+  .panel > label input {
+    width: 2rem;
+    height: 2rem;
+    background: #fff center / 80% no-repeat;
+  }
+
+  .panel > label input:checked {
+    background-color: var(--ink);
+    background-image: var(--tick);
+  }
+
+  form {
+    margin-top: 1.125rem;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0 0 0.75rem;
+  }
+
+  .squares {
+    display: grid;
+    grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    aspect-ratio: 1;
+  }
+
+  .squares input {
+    background-color: var(--stone);
+    background-image: var(--picture);
+    background-size: 400%;
+    transition: scale var(--quick);
+  }
+
+  .squares input:checked {
+    scale: 0.8;
+  }
+
+  .squares input:checked::before {
+    content: '';
+    display: block;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--signal) var(--tick) center / 80% no-repeat;
+    translate: -20% -20%;
+  }
+
+  .question {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .question input {
+    width: 100%;
+    height: 3rem;
+    padding-inline: 0.875rem;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-size: max(1em, 16px); /* an iPhone zooms in on smaller letters */
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .buttons .button {
+    padding-inline: 0.9375rem;
+  }
+
+  .light {
+    background: var(--ground);
+    color: var(--ink);
+  }
+
+  @media (hover: hover) {
+    .light:hover {
+      background: var(--signal);
+      color: #fff;
+    }
+  }
+
+  .said:not(:empty) {
+    margin-top: 0.75rem;
+  }
+
+  .paper {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  /* The hidden attribute counts more than the display that a class gives. */
+  [hidden] {
+    display: none;
+  }
+
+  .paper :global(section) {
+    margin-top: 2.5rem;
+  }
+
+  .paper :global(h4) {
+    font-size: 1.5rem;
+  }
+
+  .paper :global(h5) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    margin-top: 1.25rem;
+    font-size: 1.1875rem;
+  }
+
+  .paper :global(h5 span) {
+    font-size: var(--small);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.6;
+  }
+
+  .paper :global(:is(h5 + *, .contact)) {
+    margin-top: 0.375rem;
+  }
+
+  @media (max-width: 58rem) {
+    h2,
+    .desk {
+      grid-column: 1 / -1;
+    }
+
+    .desk {
+      margin-top: 1.25rem;
+    }
+  }
+</style>

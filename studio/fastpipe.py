@@ -205,10 +205,7 @@ for part in (nut, head, thread):
     part.hide_render = True
 
 
-def pose(t):
-    """It turns on its foot. The open end comes to the front."""
-    f.rotation_euler.z = math.radians(2 - 56 * t)
-
+f.rotation_euler.z = math.radians(-26)
 
 camera((0.024, 0, 0.105), SIZE, up=13, fill=0.6)
-shoot(pose)
+shoot(turntable(at=(0.024, 0)), part=0.6)

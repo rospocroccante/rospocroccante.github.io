@@ -165,6 +165,18 @@ turned('painted', arc((0, 0), BALL - 2 * MM, 0, 89.9, 64), iris(), eye)
 glass = turned('glass', arc((0, 0), BALL, 0, 89.9, 64), clear_glass(), eye)
 glass.visible_diffuse = False  # daylight reaches the paint through it
 
+# Behind the board a round housing covers the eye, whose edge swings out at the back.
+back = handle('back', (0, THICK / 2, -8 * MM))
+back.parent, back.rotation_euler = body, (-math.pi / 2, 0, 0)
+drum('flange', 33.5 * MM, SHEET, (0, 0, SHEET / 2), black, back, bevel=0.3 * MM, sides=192)
+drum('housing', 27 * MM, 14 * MM, (0, 0, 7 * MM), black, back, bevel=2.4 * MM, sides=192)
+for around, turn in ((90, 0.4), (210, -0.7), (330, 1.1)):
+    way = math.radians(around)
+    screw = handle('screw', (30.2 * MM * math.cos(way), 30.2 * MM * math.sin(way), SHEET))
+    screw.rotation_euler, screw.parent = (0, 0, turn), back
+    head = drum('head', 2.2 * MM, 1.5 * MM, (0, 0, 0.75 * MM), zinc, screw, bevel=0.6 * MM, sides=64)
+    cut(head, block('slot', (6 * MM, 0.6 * MM, 1.4 * MM), (0, 0, 1.6 * MM), zinc, screw))
+
 # The stand: a rod with a nut under the wood, and a turned foot.
 bottom = LID - 44 * UNIT
 drum('rod', 2.5 * MM, bottom + 4 * MM, (0, 0, (bottom + 4 * MM) / 2), steel, sign, sides=64)
@@ -174,11 +186,11 @@ drum('foot', 32 * MM, 8 * MM, (0, 0, 4 * MM), turned_steel, sign, bevel=0.9 * MM
 
 
 def pose(t):
-    """The ball turns in its socket and the sign turns a little with it."""
-    look = 2 * t - 1
-    eye.rotation_euler = (math.radians(90 - 3), 0, math.radians(28 * look))
-    sign.rotation_euler.z = math.radians(-14 + 7 * look)
+    """While the sign turns, the eye stays on whoever stands in front of it, as long as it can."""
+    eye.rotation_euler.z = -math.radians(35) * math.sin(math.tau * t)
 
 
+eye.rotation_euler.x = math.radians(87)
+sign.rotation_euler.z = math.radians(-14)
 camera((-0.007, 0, 0.073), 0.141, up=7, fill=0.63)
-shoot(pose)
+shoot(turntable(pose), part=0.6)
