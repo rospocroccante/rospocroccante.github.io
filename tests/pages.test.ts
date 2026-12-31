@@ -23,7 +23,8 @@ beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'site-'));
   await build({ outDir: folder, logLevel: 'error' });
   server = await preview({ outDir: folder, logLevel: 'error', server: { port: 4399 } });
-  browser = await chromium.launch({ channel: 'chrome' });
+  // On Linux text changes by a hair once something has moved below it, and the tests compare pictures.
+  browser = await chromium.launch({ channel: 'chrome', args: ['--disable-lcd-text'] });
 }, 90_000);
 
 afterAll(async () => {

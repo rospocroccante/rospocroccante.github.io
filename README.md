@@ -42,8 +42,9 @@ is expected in `/Applications`. Set `BLENDER` to the path of the program when it
 ## The CV
 
 `public/cv.bin` holds the CV, encrypted. The right squares of the check on the page are its key, so the file opens for
-people and stays closed for a program that only reads the page. `npm run cv -- <folder>` makes it from a folder outside
-this repository. [cv.mjs](tools/cv.mjs) says what has to be in there.
+people and stays closed for a program that only reads the page. A program that tries every answer gets in, so the CV
+holds nothing secret. `npm run cv -- <folder>` makes it from a folder outside this repository.
+[cv.mjs](tools/cv.mjs) says what has to be in there.
 
 ## Licence
 

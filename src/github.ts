@@ -7,6 +7,14 @@ import { GITHUB, OWNER } from './site';
 const RAW = `https://raw.githubusercontent.com/${OWNER}`;
 const BADGE = /shields\.io|badge\.svg/;
 
+/** What a README may hold here, much as on GitHub. Nothing else gets through: no script, no frame, no style. */
+const TAGS = new Set(
+  ('a b blockquote br code del details div em h1 h2 h3 h4 h5 h6 hr i img input kbd li ol p picture pre s small span ' +
+    'strong sub summary sup table tbody td th thead tr ul').split(' '),
+);
+const PROPERTIES = new Set('align alt checked className disabled height href src start type width'.split(' '));
+const ALIGNED = /^text-align: (left|center|right)$/; // a column of a table
+
 async function text(address: string): Promise<string> {
   const answer = await fetch(address);
   if (!answer.ok) throw new Error(`${address} answers ${answer.status}.`);
@@ -51,16 +59,19 @@ function trim(page: Root): void {
 /** Changes an element for this site. False when it has nothing to show here. */
 async function fits(node: Element, repo: string): Promise<boolean> {
   const { tagName, properties, children } = node;
+  if (!TAGS.has(tagName)) return false;
+  for (const [name, value] of Object.entries(properties)) {
+    if (!PROPERTIES.has(name) && !(name === 'style' && ALIGNED.test(String(value)))) delete properties[name];
+  }
   const empty = children.every((child) => child.type === 'text' && !child.value.trim());
   switch (tagName) {
-    case 'source': // the pictures for a dark page
-      return false;
     case 'p':
     case 'div':
       return !empty;
     case 'a': {
       const to = new URL(String(properties.href), `${GITHUB}/${repo}/blob/HEAD/README.md`);
-      if (to.hostname === '127.0.0.1') Object.assign(node, { tagName: 'span', properties: {} }); // the reader has no program there
+      // The reader has no program at 127.0.0.1, and a link is a link to a page.
+      if (to.hostname === '127.0.0.1' || !/^https?:$/.test(to.protocol)) Object.assign(node, { tagName: 'span', properties: {} });
       else properties.href = to.href;
       return !empty;
     }
